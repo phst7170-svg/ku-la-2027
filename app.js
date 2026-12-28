@@ -1843,7 +1843,16 @@
   });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // 새 버전이 설치되면 한 번 새로고침 (첫 설치 때는 제외)
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    }
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      // 홈 화면 앱을 다시 열 때마다 새 버전 확인
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   }
 
   // =======================================================================

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ku-la-2027-v4';
+const CACHE_NAME = 'ku-la-2027-v5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        const networkFetch = fetch(req)
+        const networkFetch = fetch(req, { cache: 'no-cache' })
           .then((res) => {
             if (res && res.status === 200) {
               const clone = res.clone();
