@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ku-la-2027-v5';
+const CACHE_NAME = 'ku-la-2027-v6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
