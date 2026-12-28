@@ -29,6 +29,7 @@
   const KEYS = {
     todos: 'ku2027_todos',
     pack: 'ku2027_pack',
+    packVer: 'ku2027_pack_ver',
     budget: 'ku2027_total_budget',
     rate: 'ku2027_exchange_rate',
     expenses: 'ku2027_expenses',
@@ -192,7 +193,32 @@
   // =======================================================================
   let activeTab = 'home';
   let todos = loadJSON(KEYS.todos, DEFAULT_TODOS);
-  let packItems = loadJSON(KEYS.pack, DEFAULT_PACK);
+
+  // 짐 목록이 바뀌면 저장된 예전 목록을 새 목록으로 옮김 (체크·삭제·직접 추가한 항목은 유지)
+  const PACK_VER = 2;
+  const OLD_PACK_MAX_ID = 19;
+
+  function migratePack(saved) {
+    const savedById = new Map(saved.map((i) => [i.id, i]));
+    const newIds = new Set(DEFAULT_PACK.map((d) => d.id));
+    const fresh = DEFAULT_PACK
+      .map((d) => ({ d, oldId: d.from || d.id }))
+      .filter(({ oldId }) => oldId > OLD_PACK_MAX_ID || savedById.has(oldId))
+      .map(({ d, oldId }) => ({ ...d, done: !!savedById.get(oldId)?.done }));
+    const kept = saved.filter((i) => !newIds.has(i.id) && (i.id > OLD_PACK_MAX_ID || i.done));
+    return [...fresh, ...kept];
+  }
+
+  function loadPack() {
+    const saved = loadJSON(KEYS.pack, null);
+    if (loadJSON(KEYS.packVer, 1) === PACK_VER) return saved || DEFAULT_PACK;
+    const items = saved ? migratePack(saved) : DEFAULT_PACK;
+    saveJSON(KEYS.pack, items);
+    saveJSON(KEYS.packVer, PACK_VER);
+    return items;
+  }
+
+  let packItems = loadPack();
   let totalBudgetUsd = loadJSON(KEYS.budget, 1250);
   let exchangeRate = loadJSON(KEYS.rate, 1400);
   let expenses = loadJSON(KEYS.expenses, []);
@@ -1344,8 +1370,12 @@
         li.innerHTML = `
           <label class="check-label">
             <input type="checkbox" class="check-box" ${item.done ? 'checked' : ''} />
-            <span class="check-text ${item.done ? 'is-done' : ''}">${esc(item.text)}</span>
+            <span>
+              <span class="check-text ${item.done ? 'is-done' : ''}">${esc(item.text)}</span>
+              ${item.note ? `<span class="check-note">${esc(item.note)}</span>` : ''}
+            </span>
           </label>
+          ${item.buy ? `<a href="https://www.coupang.com/np/search?q=${encodeURIComponent(item.buy)}" target="_blank" rel="noopener noreferrer" class="buy-chip" aria-label="쿠팡에서 ${esc(item.buy)} 검색">쿠팡 ↗</a>` : ''}
           <button type="button" class="del-icon-btn" aria-label="삭제">✕</button>
         `;
         li.querySelector('input').addEventListener('change', (e) => {
@@ -1673,6 +1703,7 @@
       exportedAt: new Date().toISOString(),
       todos,
       packItems,
+      packVer: PACK_VER,
       totalBudgetUsd,
       exchangeRate,
       expenses,
@@ -1688,7 +1719,7 @@
       throw new Error('올바른 KU LA 2027 백업 데이터가 아닙니다.');
     }
     if (Array.isArray(data.todos)) { todos = data.todos; saveJSON(KEYS.todos, todos); }
-    if (Array.isArray(data.packItems)) { packItems = data.packItems; saveJSON(KEYS.pack, packItems); }
+    if (Array.isArray(data.packItems)) { packItems = data.packVer === PACK_VER ? data.packItems : migratePack(data.packItems); saveJSON(KEYS.pack, packItems); }
     if (typeof data.totalBudgetUsd === 'number') { totalBudgetUsd = data.totalBudgetUsd; saveJSON(KEYS.budget, totalBudgetUsd); }
     if (typeof data.exchangeRate === 'number') { exchangeRate = data.exchangeRate; saveJSON(KEYS.rate, exchangeRate); }
     if (Array.isArray(data.expenses)) { expenses = data.expenses; saveJSON(KEYS.expenses, expenses); }
