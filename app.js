@@ -218,7 +218,10 @@
     return items;
   }
 
-  let packItems = loadPack();
+  // 기본 목록에서 뺀 항목 (162: 2박 3일용 보조가방)은 저장된 목록에서도 제거
+  const dropRemovedPack = (items) => items.filter((i) => i.id !== 162);
+
+  let packItems = dropRemovedPack(loadPack());
   let totalBudgetUsd = loadJSON(KEYS.budget, 1250);
   let exchangeRate = loadJSON(KEYS.rate, 1400);
   let expenses = loadJSON(KEYS.expenses, []);
@@ -1719,7 +1722,7 @@
       throw new Error('올바른 KU LA 2027 백업 데이터가 아닙니다.');
     }
     if (Array.isArray(data.todos)) { todos = data.todos; saveJSON(KEYS.todos, todos); }
-    if (Array.isArray(data.packItems)) { packItems = data.packVer === PACK_VER ? data.packItems : migratePack(data.packItems); saveJSON(KEYS.pack, packItems); }
+    if (Array.isArray(data.packItems)) { packItems = dropRemovedPack(data.packVer === PACK_VER ? data.packItems : migratePack(data.packItems)); saveJSON(KEYS.pack, packItems); }
     if (typeof data.totalBudgetUsd === 'number') { totalBudgetUsd = data.totalBudgetUsd; saveJSON(KEYS.budget, totalBudgetUsd); }
     if (typeof data.exchangeRate === 'number') { exchangeRate = data.exchangeRate; saveJSON(KEYS.rate, exchangeRate); }
     if (Array.isArray(data.expenses)) { expenses = data.expenses; saveJSON(KEYS.expenses, expenses); }

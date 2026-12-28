@@ -540,7 +540,6 @@ window.KU_DATA = {
     { id: 154, cat: 'tech', text: '필기구 · 작은 노트', note: 'PSU 강의 5회', done: false },
     { id: 160, cat: 'bag', text: '캐리어 (가능하면 2개)', note: '쇼핑한 짐까지 생각해 2개를 추천한 후기. 무료 위탁 개수부터 확인', buy: '캐리어 28인치', done: false },
     { id: 161, cat: 'bag', text: '작은 크로스백', note: '여권 · 지갑용. 큰 가방만 가져가면 불편하다는 후기', buy: '여행용 크로스백 도난방지', done: false },
-    { id: 162, cat: 'bag', text: '2박 3일용 보조가방 (2/1~2/3)', note: '라스베이거스 · 그랜드캐니언 투어용', buy: '접이식 여행용 보스턴백', done: false },
     { id: 163, cat: 'bag', text: '여행용 저울', note: '2/3 투어 복귀 직후 출국이라 미리 무게를 맞춰야 함', buy: '여행용 캐리어 저울', done: false },
     { id: 164, cat: 'bag', text: '목베개 · 안대 · 귀마개', note: '비행기, 장거리 버스, 3인실', buy: '여행용 목베개 안대 귀마개 세트', done: false },
     { id: 165, cat: 'bag', text: '의류 압축팩', note: '부피는 줄지만 무게는 그대로', buy: '여행용 의류 압축팩', done: false },
