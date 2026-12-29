@@ -1,7 +1,8 @@
-const CACHE_NAME = 'ku-la-2027-v7';
+const CACHE_NAME = 'ku-la-2027-v8';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './packing.html',
   './styles.css',
   './data.js',
   './app.js',
@@ -17,11 +18,13 @@ const PRECACHE_ASSETS = [
   './fonts/Paperlogy-700.woff2',
   './fonts/Paperlogy-800.woff2'
 ];
+// 짐 시뮬레이션용 3D 라이브러리 (못 받아도 앱 설치는 계속)
+const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((u) => new Request(u, { cache: 'reload' }))).then(() => cache.add(THREE_URL).catch(() => {})))
       .then(() => self.skipWaiting())
   );
 });

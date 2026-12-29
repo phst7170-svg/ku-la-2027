@@ -1881,5 +1881,11 @@
     document.getElementById('expDate').value = getActiveDateStr();
     renderAll();
     setInterval(updateClocks, 15000);
+    // 짐 시뮬레이션에서 돌아오면 짐 싸기 화면을 바로 열기
+    if (location.hash === '#pack') {
+      switchTab('check');
+      document.getElementById('checkTabPack').click();
+      history.replaceState(null, '', location.pathname);
+    }
   });
 })();

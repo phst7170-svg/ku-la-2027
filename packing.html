@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>캐리어 짐 시뮬레이션</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F2233">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<style>
+@font-face{font-family:SCDream;src:url(./fonts/SCDream-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:SCDream;src:url(./fonts/SCDream-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:SCDream;src:url(./fonts/SCDream-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Paperlogy;src:url(./fonts/Paperlogy-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1c22);--ink:light-dark(#12262d,#eaf4f4);--sub:light-dark(#4d636b,#a4babf);--line:light-dark(#d8e3e4,#26404a);--soft:light-dark(#eaf4f4,#14303a);--stage:light-dark(#0d7c86,#0a4c55);--hot:light-dark(#cf4328,#ff8f76);--btn:#e85d42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 SCDream,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Paperlogy,SCDream,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:24px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #f4a236;outline-offset:2px}
+#stage{background:var(--stage);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700;text-decoration:none}
+.in{max-width:1240px;margin:auto;padding:20px max(16px,3vw)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:#0003;border-radius:12px;padding:4px}
+.seg button{padding:0 20px;border-radius:9px;font-weight:700}
+.seg [aria-pressed=true]{background:#fff;color:#0b4d54}
+#view{position:relative;height:min(56vh,520px);min-height:320px;margin-top:6px;touch-action:pan-y;cursor:grab}
+#view canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;left:0;top:8px;max-width:70%;background:#fff;color:#12262d;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4}
+#tip:empty{display:none}
+.play{display:flex;gap:14px;align-items:center;font-size:14px}
+.play button{background:#fff;color:#0b4d54;border-radius:10px;padding:0 16px;font-weight:700;flex:none}
+.play input{flex:1;accent-color:#fff;height:44px}
+.play output{flex:none;font-variant-numeric:tabular-nums}
+#bags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+#bags button{text-align:left;padding:12px 14px;border-radius:14px;background:#0003;display:grid;gap:4px;align-content:start}
+#bags [aria-pressed=true]{background:#fff;color:#12262d}
+#bags .big{font-size:26px}#bags small{font-size:13px;line-height:1.35}
+.bar{height:7px;border-radius:9px;background:#8886;overflow:hidden}.bar i{display:block;height:100%;background:#f4a236}.bar.over i{background:var(--btn)}
+#note{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#note li{border-radius:12px;background:var(--soft);padding:12px 16px}
+#note .bad{background:var(--btn);color:#fff;font-weight:500;background:#b93a21}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 26px}
+.tools button,.tools label,form button{border:1.5px solid var(--line);border-radius:12px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.tools button:disabled{opacity:.45}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--btn)}
+.cols{columns:2 420px;column-gap:44px}
+section.g{margin-bottom:28px}
+.g h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.g h2 span{font:500 14px SCDream,sans-serif;color:var(--sub)}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;break-inside:avoid}
+.row>i{width:14px;height:28px;border-radius:4px}
+.name{text-align:left;padding:2px 0;line-height:1.3;font-weight:500}.name small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.name .no{color:var(--hot);font-weight:700}
+.step{display:flex;align-items:center}.step button{width:38px;font-size:20px;border-radius:10px;background:var(--soft)}.step b{width:26px;text-align:center;font-weight:700}
+select,input:not([type=checkbox],[type=range]){min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;width:100%}
+.row select{width:104px;font-size:16px}
+.edit{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 0 10px}
+label.f{font-size:13px;color:var(--sub);display:grid;gap:3px}label.f input{font-size:16px;color:var(--ink)}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 44px;padding-top:10px}
+.foot fieldset{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.foot legend{font-weight:700;padding:0 0 4px}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}form .w{grid-column:1/-1}form button{background:var(--btn);background:#b93a21;color:#fff;border:0;justify-content:center;grid-column:1/-1;font-weight:700}
+p{margin:8px 0}.m{color:var(--sub);font-size:14px}
+@media(max-width:560px){#bags{gap:6px}#bags button{padding:10px}#bags .big{font-size:21px}.row{grid-template-columns:10px minmax(0,1fr) auto}.row>i{width:10px}.row select{grid-column:2/4;width:100%;min-height:40px}#view{height:46vh}}
+</style>
+</head>
+<body>
+<div id="stage"><div class="in">
+  <a class="back" href="./index.html#pack">← 짐 싸기로 돌아가기</a>
+  <div class="top"><h1>캐리어 짐 시뮬레이션</h1>
+    <div class="seg" role="group" aria-label="여정"><button id="m-out" data-mode="out">갈 때</button><button id="m-back" data-mode="back">올 때</button></div></div>
+  <div id="view"><canvas id="cv" aria-label="선택한 가방 안에 짐이 쌓인 3D 그림"></canvas><div id="tip" role="status"></div></div>
+  <div class="play"><button id="play">하나씩 넣기</button><input id="step" type="range" min="0" value="0" aria-label="넣는 순서"><output id="cnt"></output></div>
+  <div id="bags" role="group" aria-label="볼 가방"></div>
+</div></div>
+<main class="in">
+  <ul id="note"></ul>
+  <div class="tools"><label><input type="checkbox" id="comp">옷에 압축팩 쓰기</label><button id="undo">되돌리기</button><button id="reset">추천 배치로 되돌리기</button></div>
+  <div class="cols" id="list"></div>
+  <div class="foot">
+    <div><h2>내 가방 크기</h2><p class="m">바퀴와 손잡이까지 잰 바깥 크기를 넣으세요. 안쪽 공간은 자동으로 줄여 계산해요.</p><div id="dims"></div></div>
+    <div><h2>물건 추가</h2><form id="add"><label class="f w">이름<input id="a-n" required maxlength="24" placeholder="예: 새 운동화"></label><label class="f">가로 cm<input id="a-l" type="number" min="1" max="90" value="33" required></label><label class="f">세로 cm<input id="a-w" type="number" min="1" max="60" value="21" required></label><label class="f">높이 cm<input id="a-h" type="number" min="1" max="50" value="12" required></label><label class="f">무게 g<input id="a-g" type="number" min="1" max="20000" value="1100" required></label><button>지금 보는 가방에 넣기</button></form>
+    <p class="m">물건 크기와 무게는 일반적인 제품으로 어림한 값이에요. 이름을 누르면 실제 값으로 고칠 수 있어요. 옷은 모양이 눌려서 실제로는 조금 더 들어가고, 최종 무게는 저울로 확인하세요.</p></div>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script>
+{
+const BAGS={big:'큰 캐리어',small:'20인치 캐리어',pack:'백팩'};
+const PLACES={...BAGS,wear:'입거나 걸치기',none:'안 가져가기'};
+const SH={옷:['#ffd166','#ee9b3a','#ffe6a3','#d98a4b','#f4b942','#f7cfa0'],쇼핑:['#58c98b','#9be3b4']};
+const shade=i=>{const a=SH[i.cat];return a?a[S.items.filter(x=>x.cat===i.cat).findIndex(x=>x.id===i.id)%a.length]:COL[i.cat]};
+const COL={옷:'#f6b73c',약:'#ff8fa3',숙소:'#7cc6fe',전자:'#5b6cf0',가방:'#b07ce8',쇼핑:'#58c98b'};
+// 이름, 분류, [가로,세로,높이]cm, g, 갈 때 [개수,위치], 올 때 [개수,위치], 표시(s 눌리는 옷 · c 기내 필수 · q 액체)
+const SRC=[
+['반팔 티','옷',[28,22,2.5],180,[5,'big'],[5,'big'],'s'],
+['긴팔·가디건','옷',[30,24,3.5],320,[4,'big'],[4,'big'],'s'],
+['바람막이','옷',[25,18,5],300,[1,'big'],[1,'big'],'s'],
+['긴바지','옷',[32,25,4],550,[2,'big'],[2,'big'],'s'],
+['두꺼운 패딩','옷',[42,32,14],900,[1,'big'],[1,'wear'],'s'],
+['경량패딩','옷',[28,20,9],350,[1,'wear'],[1,'small'],'s'],
+['발열내의','옷',[26,20,3],300,[1,'big'],[1,'small'],'s'],
+['속옷·양말 파우치','옷',[30,20,11],900,[1,'big'],[1,'small'],'s'],
+['긴팔 잠옷','옷',[30,24,5],450,[1,'big'],[1,'big'],'s'],
+['수료식 옷','옷',[32,26,5],600,[1,'big'],[1,'big'],'s'],
+['장갑·비니','옷',[20,15,5],150,[1,'small'],[1,'small'],'s'],
+['운동화','옷',[31,20,11],800,[1,'wear'],[1,'wear'],''],
+['갈아입을 옷 한 벌','옷',[28,22,6],500,[1,'pack'],[1,'pack'],'s'],
+['상비약 파우치','약',[20,14,6],300,[1,'pack'],[1,'pack'],''],
+['안경·렌즈','약',[16,7,6],100,[1,'pack'],[1,'pack'],''],
+['화장품 파우치','약',[22,14,9],800,[1,'small'],[1,'big'],'q'],
+['선크림·핸드크림','약',[16,9,5],220,[1,'small'],[1,'big'],'q'],
+['샴푸·바디워시 소분','숙소',[18,10,5],350,[1,'small'],[0,'big'],'q'],
+['세면도구','숙소',[22,10,7],300,[1,'small'],[1,'big'],'q'],
+['드라이기','숙소',[23,20,9],550,[1,'small'],[1,'big'],''],
+['수건','숙소',[30,20,4],250,[2,'small'],[2,'big'],'s'],
+['실내 슬리퍼','숙소',[28,11,7],200,[1,'small'],[1,'small'],''],
+['세탁망','숙소',[20,15,2],80,[1,'small'],[1,'small'],'s'],
+['멀티탭','전자',[30,7,5],450,[1,'small'],[1,'big'],''],
+['돼지코','전자',[9,6,5],70,[2,'pack'],[2,'pack'],''],
+['보조배터리','전자',[15,7,2.5],350,[1,'pack'],[1,'pack'],'c'],
+['충전기·케이블','전자',[15,10,6],250,[1,'pack'],[1,'pack'],''],
+['이어폰','전자',[7,6,3],60,[1,'pack'],[1,'pack'],''],
+['노트북','전자',[33,23,2.5],1500,[1,'pack'],[1,'pack'],'c'],
+['필기구·노트','전자',[21,15,2],250,[1,'pack'],[1,'pack'],''],
+['서류 파일','가방',[31,22,1],150,[1,'pack'],[1,'pack'],'c'],
+['크로스백(여권·지갑)','가방',[23,15,6],450,[1,'pack'],[1,'pack'],'c'],
+['저울','가방',[15,5,4],100,[1,'small'],[1,'small'],''],
+['목베개','가방',[28,24,10],250,[1,'wear'],[1,'wear'],'s'],
+['쇼핑한 옷','쇼핑',[30,25,7],700,[0,'big'],[5,'big'],'s'],
+['간식·기념품','쇼핑',[24,17,8],700,[0,'big'],[3,'big'],'']];
+const fresh=()=>({mode:'out',bag:'big',comp:false,bags:{big:{d:[75,50,30],w:4.5},small:{d:[55,40,20],w:2.6},pack:{d:[48,30,18],w:.9}},
+ items:SRC.map(([name,cat,d,g,o,b,t],i)=>({id:'i'+i,name,cat,d,g,n:{out:o[0],back:b[0]},at:{out:o[1],back:b[1]},t}))});
+const inner=(k,d)=>k==='pack'?[d[0]-3,d[1]-2,d[2]-1]:[d[0]-7,d[1]-4,d[2]-2];
+const vol=d=>d[0]*d[1]*d[2]/1000;
+
+/* PACK-START */
+function packBox(box,units){
+  const E=.01,[L,W,H]=box;
+  const run=list=>{
+    const P=[],miss=[];let pts=[[0,0,0]];
+    const hit=(x,y,z,l,h,w)=>P.some(b=>x<b.x+b.l-E&&x+l>b.x+E&&y<b.y+b.h-E&&y+h>b.y+E&&z<b.z+b.w-E&&z+w>b.z+E);
+    for(const u of list){
+      const [a,b,c]=u.d;let best=null;const seen=new Set();
+      for(const [l,w,h] of [[a,b,c],[b,a,c],[a,c,b],[c,a,b],[b,c,a],[c,b,a]]){
+        const key=l+'|'+w+'|'+h;if(seen.has(key)||l>L+E||w>W+E||h>H+E)continue;seen.add(key);
+        for(const [px,py,pz] of pts){
+          let x=px,y=py,z=pz;
+          if(x+l>L+E||y+h>H+E||z+w>W+E||hit(x,y,z,l,h,w))continue;
+          for(let k=0;k<2;k++){
+            let m=0;for(const b of P)if(x<b.x+b.l-E&&x+l>b.x+E&&z<b.z+b.w-E&&z+w>b.z+E&&b.y+b.h<=y+E)m=Math.max(m,b.y+b.h);y=m;
+            m=0;for(const b of P)if(y<b.y+b.h-E&&y+h>b.y+E&&z<b.z+b.w-E&&z+w>b.z+E&&b.x+b.l<=x+E)m=Math.max(m,b.x+b.l);x=m;
+            m=0;for(const b of P)if(y<b.y+b.h-E&&y+h>b.y+E&&x<b.x+b.l-E&&x+l>b.x+E&&b.z+b.w<=z+E)m=Math.max(m,b.z+b.w);z=m;
+          }
+          if(y>E){let s=0;for(const b of P)if(Math.abs(b.y+b.h-y)<.6)s+=Math.max(0,Math.min(x+l,b.x+b.l)-Math.max(x,b.x))*Math.max(0,Math.min(z+w,b.z+b.w)-Math.max(z,b.z));if(s<l*w*.5)continue}
+          const sc=(y+h)*100+z*1.2+x+(h>Math.min(l,w)?60:0);
+          if(!best||sc<best.sc)best={sc,x,y,z,l,w,h,u};
+        }
+      }
+      if(!best){miss.push(u);continue}
+      P.push(best);const {x,y,z,l,w,h}=best;
+      pts.push([x+l,y,z],[x,y,z+w],[x,y+h,z],[x+l,0,z],[x,0,z+w],[x+l,y,0],[0,y,z+w],[0,y+h,0],[0,y+h,z],[x,y+h,0]);
+      const s=new Set();pts=pts.filter(p=>{const k=p.map(n=>n.toFixed(1)).join();if(s.has(k)||P.some(b=>p[0]>=b.x-E&&p[0]<b.x+b.l-E&&p[1]>=b.y-E&&p[1]<b.y+b.h-E&&p[2]>=b.z-E&&p[2]<b.z+b.w-E))return false;s.add(k);return true});
+    }
+    return {P,miss,v:P.reduce((t,b)=>t+b.l*b.w*b.h,0)/1000};
+  };
+  const v=u=>u.d[0]*u.d[1]*u.d[2],base=u=>{const s=[...u.d].sort((p,q)=>q-p);return s[0]*s[1]};
+  let best=null;
+  for(const f of [(p,q)=>v(q)-v(p),(p,q)=>base(q)-base(p)||v(q)-v(p),(p,q)=>Math.max(...q.d)-Math.max(...p.d)||v(q)-v(p)]){
+    const r=run([...units].sort(f));if(!best||r.v>best.v+.001)best=r;if(!r.miss.length)break;
+  }
+  // 안 들어간 게 있으면 순서를 조금씩 섞어 다시 시도 (항상 같은 결과가 나오게 고정된 난수)
+  for(let n=0,q=7;n<60&&best.miss.length;n++){const m=new Map(units.map(u=>[u,v(u)*(.55+.9*((q=q*16807%2147483647)/2147483647))]));const r=run([...units].sort((a,b)=>m.get(b)-m.get(a)));if(r.v>best.v+.001)best=r}
+  best.P.sort((a,b)=>a.y-b.y||a.z-b.z||a.x-b.x);return best;
+}
+/* PACK-END */
+
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='carrier-sim-1';let S=fresh(),hist=[],open=null,step=1e9,cache={},timer=0;
+const load=d=>{if(d&&d.items&&d.bags)S={...fresh(),...d}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const change=f=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();f();save();step=1e9;draw()};
+const dim=i=>{if(!(S.comp&&i.t.includes('s')))return i.d;const m=i.d.indexOf(Math.min(...i.d));return i.d.map((v,k)=>k===m?v*.65:v)};
+const cabin=k=>k==='pack'||(k==='small'&&S.mode==='back');
+function calc(k){
+  const its=S.items.filter(i=>i.at[S.mode]===k&&i.n[S.mode]>0),units=its.flatMap(i=>Array.from({length:i.n[S.mode]},()=>({id:i.id,name:i.name,cat:i.cat,d:dim(i)})));
+  const box=inner(k,S.bags[k].d),key=JSON.stringify([box,units.map(u=>[u.id,u.d])]);
+  if(!cache[k]||cache[k].key!==key)cache[k]={key,r:packBox(box,units)};
+  const r=cache[k].r;return {box,r,its,kg:S.bags[k].w+its.reduce((t,i)=>t+i.g*i.n[S.mode],0)/1000,pct:Math.round(r.v/vol(box)*100)};
+}
+
+/* 3D */
+let R=null,scene,cam,root,az=.5,el=.88,meshes=[];
+const ray=window.THREE&&new THREE.Raycaster();
+try{if(window.THREE){R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,1,900);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x7fa9ad,.78));const s=new THREE.DirectionalLight(0xffffff,.55);s.position.set(-40,90,60);scene.add(s);}}catch{R=null}
+if(!R)$('tip').textContent='이 브라우저에서는 3D 그림을 그릴 수 없어요. 아래 무게와 공간 계산은 그대로 쓸 수 있어요.';
+function round(l,h,w,r){ // 모서리가 둥근 상자
+  r=Math.min(r,l/2.2,w/2.2,h/2.2);const s=new THREE.Shape(),a=l/2-r,b=w/2-r,q=Math.max(r,.01);
+  s.moveTo(-a,-b-0);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(h-2*q,.01),bevelEnabled:true,bevelSize:q,bevelThickness:q,bevelSegments:3});g.translate(0,0,-(h/2-q));g.rotateX(-Math.PI/2);return g;
+}
+const texs={};
+function label(t,l,w){
+  const k=t+Math.round(l/w*4);if(texs[k])return texs[k];const c=document.createElement('canvas'),x=c.getContext('2d');c.width=256;c.height=Math.max(32,Math.round(256*w/l));
+  let f=Math.min(c.height*.62,64);x.font=`700 ${f}px SCDream,sans-serif`;const m=x.measureText(t).width;if(m>236)f*=236/m;
+  x.font=`700 ${f}px SCDream,sans-serif`;x.fillStyle='#10232b';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,c.height/2);
+  return texs[k]=Object.assign(new THREE.CanvasTexture(c),{anisotropy:4});
+}
+function face(t,l,w){let r=0;if(w>l*1.15){[l,w]=[w,l];r=1}const m=new THREE.Mesh(new THREE.PlaneGeometry(l*.92,w*.92),new THREE.MeshBasicMaterial({map:label(t,l,w),transparent:true,depthWrite:false}));m.userData.r=r;return m}
+function build(k,c){
+  if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose&&o.material.dispose()})}
+  root=new THREE.Group();meshes=[];const [L,W,H]=c.box,sh=k==='pack'?0x24476b:0xe85d42,dk=k==='pack'?0x18324d:0xb93f28,mat=(q,o)=>new THREE.MeshLambertMaterial({color:q,...o});
+  const put=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);root.add(o);return o};
+  // 바닥·뒷벽·옆벽(안쪽 면만 보임)
+  put(new THREE.BoxGeometry(L+1,H+1,W+1),mat(sh,{side:THREE.BackSide}),0,H/2-.5,0);
+  const rim=(l,w,x,z)=>put(new THREE.BoxGeometry(l,1.6,w),mat(dk),x,H,z);
+  rim(L+3,1.6,0,-W/2-1);rim(L+3,1.6,0,W/2+1);rim(1.6,W+2,-L/2-1,0);rim(1.6,W+2,L/2+1,0);
+  // 앞쪽 아래 테두리: 가방 크기가 보이게
+  put(new THREE.BoxGeometry(L+3,1.4,1.4),mat(dk),0,-.6,W/2+1);for(const x of [-1,1])put(new THREE.BoxGeometry(1.4,H,1.4),mat(dk),x*(L/2+1),H/2,W/2+1);
+  // 열린 뚜껑
+  const lid=new THREE.Group(),lh=k==='pack'?W*.55:W;const a=new THREE.Mesh(round(L+2,3,lh,1.4),mat(sh));a.position.set(0,0,-lh/2);lid.add(a);
+  for(let i=-2;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,lh-8),mat(dk));b.position.set(i*L/6,1.6,-lh/2);lid.add(b)}
+  lid.position.set(0,H+1,-W/2-2);lid.rotation.x=1.25;root.add(lid);
+  if(k!=='pack')for(const z of [-1,1]){const w=put(new THREE.CylinderGeometry(2.6,2.6,2.4,20),mat(0x1c2b30),L/2+3.4,3,z*(W/2-6));w.rotation.x=Math.PI/2}
+  const hd=new THREE.Mesh(new THREE.TorusGeometry(k==='pack'?5:8,1,8,20,Math.PI),mat(0x1c2b30));hd.position.set(-L/2-1.5,H/2,0);hd.rotation.set(Math.PI/2,0,Math.PI/2);root.add(hd);
+  const fl=put(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.16}),0,-1.6,2);fl.rotation.x=-Math.PI/2;fl.scale.set(L*.66,W*.72,1);
+  c.r.P.forEach((b,n)=>{const g=new THREE.Group(),m=new THREE.Mesh(round(b.l-.35,b.h-.25,b.w-.35,1.1),mat(shade(b.u)));m.userData={b,n};g.add(m);
+    if(Math.min(b.l,b.w)>=5){const f=face(b.u.name,b.l,b.w);f.rotation.set(-Math.PI/2,0,f.userData.r?Math.PI/2:0);f.position.y=b.h/2+.02;g.add(f)}
+    if(b.h>=3.5&&b.l>=9){const f=face(b.u.name,b.l,b.h);f.rotation.z=f.userData.r?Math.PI/2:0;f.position.z=b.w/2-.1;g.add(f)}
+    g.position.set(b.x+b.l/2-L/2,b.y+b.h/2,b.z+b.w/2-W/2);g.userData.n=n;root.add(g);meshes.push(g)});
+  root.userData={L,W,H};scene.add(root);
+}
+function render(){
+  if(!R||!root)return;const v=$('view'),w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  meshes.forEach(g=>g.visible=g.userData.n<step);
+  const {L,W,H}=root.userData,sz=Math.max((L+12)/Math.min(cam.aspect,1.9)*1.14,(W+H)*1.06),d=sz/2/Math.tan(cam.fov*Math.PI/360)+W*.55;
+  cam.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d+H*.4,Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,H*.62,-W*.1);R.render(scene,cam);
+}
+const ro=new ResizeObserver(render);ro.observe($('view'));
+let drag=null;const view=$('view');
+view.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az,el,m:0}});
+addEventListener('pointermove',e=>{if(!drag)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(x,y));az=Math.max(-1.25,Math.min(1.25,drag.az-x*.008));if(e.pointerType==='mouse')el=Math.max(.25,Math.min(1.45,drag.el+y*.006));render()});
+addEventListener('pointercancel',()=>drag=null);
+addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.m>6||!R)return;const q=$('cv').getBoundingClientRect();ray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},cam);
+  const h=ray.intersectObjects(meshes.filter(g=>g.visible).map(g=>g.children[0]))[0];if(!h){$('tip').textContent='';return}const b=h.object.userData.b,i=S.items.find(i=>i.id===b.u.id);$('tip').textContent=`${i.name}: ${[b.l,b.w,b.h].map(n=>+n.toFixed(1)).join('×')}cm, ${i.g}g`});
+
+/* 화면 */
+let now={};
+const f1=n=>n.toFixed(1);
+function showStep(){const n=now[S.bag].r.P.length;step=Math.min(step,n);$('step').max=n;$('step').value=step;$('cnt').textContent=`${step} / ${n}개`;const b=now[S.bag].r.P[step-1];if(step<n&&step>0)$('tip').textContent=`${step}번째: ${b.u.name}`;else if(step===n||!step)$('tip').textContent=step?'':'아래에 깔리는 것부터 순서대로 넣어요';render()}
+function draw(){
+  for(const k in BAGS)now[k]=calc(k);const back=S.mode==='back',cab=now.small.kg+now.pack.kg;
+  for(const m of ['out','back'])$('m-'+m).setAttribute('aria-pressed',S.mode===m);
+  $('bags').innerHTML=Object.keys(BAGS).map(k=>{const c=now[k],lim=cabin(k)?10:23,over=c.kg>lim;return `<button data-bag="${k}" aria-pressed="${S.bag===k}"><b>${k==='small'?'20인치':BAGS[k]}</b><span class="big">${f1(c.kg)}kg</span><span class="bar${over?' over':''}"><i style="width:${Math.min(100,c.kg/lim*100)}%"></i></span><small>${cabin(k)?(back?'둘이 합쳐 10kg':'기내 10kg'):'위탁 23kg'}까지</small><small>공간 ${c.pct}% 참${c.r.miss.length?`, ${c.r.miss.length}개 안 들어감`:''}</small></button>`}).join('');
+  const N=[],bad=t=>N.push([1,t]),ok=t=>N.push([0,t]);
+  for(const k in BAGS){const c=now[k];
+    if(c.r.miss.length){const m={};c.r.miss.forEach(u=>m[u.name]=(m[u.name]||0)+1);bad(`${BAGS[k]}에 안 들어가요: ${Object.entries(m).map(([a,b])=>b>1?`${a} ${b}개`:a).join(', ')}.${S.comp?'':' 옷에 압축팩을 쓰거나 다른 가방으로 옮겨 보세요.'}`)}
+    if(!cabin(k)){if(c.kg>23)bad(`${BAGS[k]}가 23kg보다 ${f1(c.kg-23)}kg 무거워요.`);c.its.filter(i=>i.t.includes('c')).forEach(i=>bad(i.name==='보조배터리'?'보조배터리는 부치는 짐에 넣을 수 없어요. 백팩으로 옮기세요.':`${i.name}은(는) 부치지 말고 백팩에 넣으세요.`))}
+    else c.its.filter(i=>i.t.includes('q')).forEach(i=>bad(`${i.name}: 기내에서는 액체류가 용기당 100ml 이하만 돼요.`));}
+  if(back?cab>10:now.pack.kg>10)bad(`기내 짐이 10kg보다 ${f1((back?cab:now.pack.kg)-10)}kg 무거워요.`);
+  const lim=(k,a)=>[...S.bags[k].d].sort((x,y)=>y-x).some((v,i)=>v>a[i]+.01);
+  if(lim('small',[55,40,20]))(back?bad:ok)('20인치 캐리어가 55×40×20cm보다 커요. 올 때 기내에 못 들고 탈 수 있어요.');
+  if(lim('pack',[50,30,20]))bad('백팩이 50×30×20cm보다 커요. 기내 가방 기준을 넘어요.');
+  if(S.bags.big.d.reduce((a,b)=>a+b)>158)bad('큰 캐리어 세 변의 합이 158cm를 넘어요. 추가 요금이 붙을 수 있어요.');
+  if(!N.some(n=>n[0]))ok(back?`다 들어가요. 큰 캐리어에 ${f1(23-now.big.kg)}kg, 기내 짐에 ${f1(10-cab)}kg 더 넣을 수 있어요.`:`다 들어가요. 큰 캐리어 ${f1(23-now.big.kg)}kg, 20인치 ${f1(23-now.small.kg)}kg, 백팩 ${f1(10-now.pack.kg)}kg 여유가 있어요.`);
+  $('note').innerHTML=N.map(([b,t])=>`<li class="${b?'bad':''}">${esc(t)}</li>`).join('');
+  const missed={};for(const k in BAGS)now[k].r.miss.forEach(u=>missed[u.id]=(missed[u.id]||0)+1);
+  const order=[S.bag,...Object.keys(PLACES).filter(k=>k!==S.bag)],m=S.mode;
+  $('list').innerHTML=order.map(k=>{const a=S.items.filter(i=>(i.n[m]?i.at[m]:'none')===k);if(!a.length)return'';return `<section class="g"><h2>${PLACES[k]}<span>${a.reduce((t,i)=>t+i.n[m],0)?f1(a.reduce((t,i)=>t+i.g*i.n[m],0)/1000)+'kg':''}</span></h2>${a.map(i=>`<div class="row"><i style="background:${shade(i)}"></i><button class="name" data-open="${i.id}" aria-expanded="${open===i.id}">${esc(i.name)}<small>${missed[i.id]?`<span class="no">${missed[i.id]}개 안 들어감</span> `:''}${i.d.join('×')}cm, ${i.g}g</small></button><span class="step"><button data-dec="${i.id}" aria-label="${esc(i.name)} 줄이기">−</button><b>${i.n[m]}</b><button data-inc="${i.id}" aria-label="${esc(i.name)} 늘리기">+</button></span><select data-at="${i.id}" id="at-${i.id}" aria-label="${esc(i.name)} 넣을 곳">${Object.entries(PLACES).map(([p,t])=>`<option value="${p}"${p===k?' selected':''}>${t}</option>`).join('')}</select>${open===i.id?`<div class="edit">${['가로 cm','세로 cm','높이 cm'].map((t,j)=>`<label class="f">${t}<input type="number" min="1" max="90" step="0.5" id="e-${j}" data-ed="${j}" value="${i.d[j]}"></label>`).join('')}<label class="f">무게 g<input type="number" min="1" max="20000" id="e-g" data-ed="g" value="${i.g}"></label></div>`:''}</div>`).join('')}</section>`}).join('');
+  $('dims').innerHTML=Object.keys(BAGS).map(k=>`<fieldset><legend>${BAGS[k]}</legend>${['길이','폭','두께'].map((t,j)=>`<label class="f">${t} cm<input type="number" min="10" max="100" step="0.5" id="d-${k}-${j}" data-dim="${k}" data-j="${j}" value="${S.bags[k].d[j]}"></label>`).join('')}<label class="f">무게 kg<input type="number" min="0" max="9" step="0.1" id="d-${k}-w" data-dim="${k}" data-j="w" value="${S.bags[k].w}"></label></fieldset>`).join('');
+  $('comp').checked=S.comp;$('undo').disabled=!hist.length;if(R)build(S.bag,now[S.bag]);showStep();
+}
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='하나씩 넣기'};
+const item=id=>S.items.find(i=>i.id===id);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,m=S.mode;
+  if(D.mode||D.bag){stop();if(D.mode)S.mode=D.mode;else S.bag=D.bag;step=1e9;$('tip').textContent='';save();draw();if(D.bag)document.querySelector(`[data-bag=${D.bag}]`).focus();}
+  else if(D.inc)change(()=>{const i=item(D.inc);i.n[m]=Math.min(20,i.n[m]+1);if(i.at[m]==='none')i.at[m]=S.bag});
+  else if(D.dec)change(()=>{const i=item(D.dec);i.n[m]=Math.max(0,i.n[m]-1)});
+  else if(D.open){open=open===D.open?null:D.open;draw()}
+  else if(b.id==='undo'&&hist.length){const v=[S.mode,S.bag];S=JSON.parse(hist.pop());[S.mode,S.bag]=v;save();step=1e9;draw()}
+  else if(b.id==='reset')change(()=>{const f=fresh();S={...f,mode:S.mode,bag:S.bag,bags:S.bags}});
+  else if(b.id==='play'){if(timer)return stop();const n=now[S.bag].r.P.length;step=0;showStep();b.textContent='멈추기';timer=setInterval(()=>{step++;showStep();if(step>=n)stop()},450)}});
+document.addEventListener('change',e=>{const t=e.target,D=t.dataset,m=S.mode;
+  if(D.at)change(()=>{const i=item(D.at);i.at[m]=t.value;if(t.value!=='none'&&!i.n[m])i.n[m]=1;if(t.value==='none')i.n[m]=0});
+  else if(t.id==='comp')change(()=>S.comp=t.checked);
+  else if(D.ed||D.dim){const v=+t.value;if(!(v>0)&&D.j!=='w'||!t.checkValidity()){draw();return}change(()=>{if(D.dim){if(D.j==='w')S.bags[D.dim].w=v;else S.bags[D.dim].d[D.j]=v}else{const i=item(open);if(D.ed==='g')i.g=v;else i.d[D.ed]=v}})}});
+$('step').addEventListener('input',e=>{stop();step=+e.target.value;showStep()});
+$('add').addEventListener('submit',e=>{e.preventDefault();const v=i=>+$('a-'+i).value;change(()=>S.items.push({id:'u'+Date.now(),name:$('a-n').value.trim()||'물건',cat:'쇼핑',d:[v('l'),v('w'),v('h')],g:v('g'),n:{out:S.mode==='out'?1:0,back:1},at:{out:S.bag,back:S.mode==='back'?S.bag:'big'},t:''}));$('a-n').value=''});
+draw();
+document.fonts&&document.fonts.load('700 20px SCDream','가').then(()=>{for(const k in texs)delete texs[k];draw()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
