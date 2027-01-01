@@ -530,12 +530,16 @@ window.KU_DATA = {
     { id: 18, cat: 'care', text: '핸드크림 · 립밤 · 수분크림', note: '핸드크림 없이 갔다가 손이 갈라져 피가 났다는 후기', buy: '고보습 핸드크림 립밤 세트', done: false },
     { id: 136, cat: 'care', text: '쓰던 기초화장품 · 클렌징', note: '피부에 맞는 제품을 현지에서 고르기 어렵다는 후기', done: false },
     { id: 137, cat: 'care', text: '선크림', note: '겨울에도 낮 햇볕이 강하다는 후기', buy: '선크림 SPF50', from: 16, done: false },
+    { id: 176, cat: 'care', text: '손톱깎이 · 면봉', done: false },
+    { id: 177, cat: 'care', text: '빗 · 머리끈 (필요하면)', done: false },
+    { id: 178, cat: 'care', text: '휴대용 손소독제', note: '기내에 들고 타려면 100ml 이하', buy: '휴대용 손소독제', done: false },
     { id: 142, cat: 'dorm', text: '드라이기 (110V 겸용, 방마다 한 대)', note: '숙소에 없음. 룸메이트와 한 대만. 겸용이 집에 없으면 현지에서 사도 됨', buy: '프리볼트 드라이기 110V 220V 겸용', done: false },
     { id: 13, cat: 'dorm', text: '큰 세탁망', note: '공용 세탁기용. 큰 것을 추천한 후기', buy: '대형 세탁망', done: false },
     { id: 117, cat: 'dorm', text: '실내 슬리퍼', note: '건물 전체를 슬리퍼로 다녔다는 후기. 기내에서도 사용', buy: '휴대용 실내 슬리퍼', done: false },
     { id: 140, cat: 'dorm', text: '수건 2장', note: '2025년에는 1인 2장 제공. 올해도 주는지 확인', buy: '스포츠타월 속건', from: 19, done: false },
     { id: 19, cat: 'dorm', text: '칫솔 · 치약 · 면도기 등 세면도구', done: false },
     { id: 141, cat: 'dorm', text: '샴푸 · 바디워시 (첫 며칠 쓸 양만)', note: '비누는 숙소에 기본만 있음. 다 쓰면 현지에서 구매', buy: '여행용 공병 세트 100ml', from: 19, done: false },
+    { id: 179, cat: 'dorm', text: '빨랫감 담을 봉투', done: false },
     { id: 11, cat: 'tech', text: '돼지코 (110V 변환 플러그) 2~3개', buy: '110V 변환 플러그 돼지코', done: false },
     { id: 150, cat: 'tech', text: '멀티탭', note: '한 방을 3명이 사용. 드라이기는 멀티탭 말고 벽 콘센트에', buy: '멀티탭 3구 USB', from: 11, done: false },
     { id: 15, cat: 'tech', text: '보조배터리 (최대 2개, 기내 가방에)', note: '2027.1.1부터 100Wh(약 27,000mAh) 초과 금지. 단자는 테이프로 막기. 기내 사용 · 충전 금지', buy: '보조배터리 20000mAh KC인증', done: false },
@@ -546,6 +550,7 @@ window.KU_DATA = {
     { id: 152, cat: 'tech', text: '이어폰', done: false },
     { id: 153, cat: 'tech', text: '노트북 또는 태블릿 (필요하면)', done: false },
     { id: 154, cat: 'tech', text: '필기구 · 작은 노트', note: 'PSU 강의 5회', done: false },
+    { id: 175, cat: 'tech', text: '필통', done: false },
     { id: 160, cat: 'bag', text: '캐리어 (가능하면 2개)', note: '쇼핑한 짐까지 생각해 2개를 추천한 후기. 무료 위탁 개수부터 확인', buy: '캐리어 28인치', done: false },
     { id: 161, cat: 'bag', text: '작은 크로스백', note: '여권 · 지갑용. 큰 가방만 가져가면 불편하다는 후기', buy: '여행용 크로스백 도난방지', done: false },
     { id: 163, cat: 'bag', text: '여행용 저울', note: '2/3 투어 복귀 직후 출국이라 미리 무게를 맞춰야 함', buy: '여행용 캐리어 저울', done: false },
@@ -554,7 +559,12 @@ window.KU_DATA = {
     { id: 170, cat: 'bag', text: 'TSA 캐리어 벨트', note: '위탁할 캐리어에 TSA 잠금장치가 없을 때. 캐리어 번호는 잠그지 말고 벨트를 감기', buy: 'TSA 캐리어 벨트', done: false },
     { id: 168, cat: 'bag', text: '접이식 우산', note: 'LA는 1~2월에 비가 오는 편', done: false },
     { id: 169, cat: 'bag', text: '지퍼백 몇 장', note: '액체가 샐 때, 젖은 옷, 남은 간식용', done: false },
-    { id: 167, cat: 'bag', text: '마스크 몇 장', note: '기내 건조 대비', done: false }
+    { id: 167, cat: 'bag', text: '마스크 몇 장', note: '기내 건조 대비', done: false },
+    { id: 171, cat: 'bag', text: '텀블러', note: '공항 보안검색 전에 비우고, 통과한 뒤 채우기', done: false },
+    { id: 172, cat: 'bag', text: '물티슈 · 휴대용 휴지', buy: '휴대용 물티슈 소형', done: false },
+    { id: 173, cat: 'bag', text: '간식', note: '고기 성분이 든 것(육포, 라면 수프 등)은 빼기. 가져간 음식은 세관에 신고', done: false },
+    { id: 174, cat: 'bag', text: '접이식 에코백', note: '장 볼 때. 캘리포니아 마트는 봉투가 유료', buy: '접이식 에코백 장바구니', done: false },
+    { id: 180, cat: 'bag', text: '동전지갑', done: false }
   ],
 
   DEFAULT_EMERGENCY: {

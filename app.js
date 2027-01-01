@@ -210,7 +210,7 @@
   let todos = loadTodos();
 
   // 짐 목록이 바뀌면 저장된 예전 목록을 새 목록으로 옮김 (체크·삭제·직접 추가한 항목은 유지)
-  const PACK_VER = 4;
+  const PACK_VER = 5;
   const OLD_PACK_MAX_ID = 19;
 
   function migratePack(saved) {
@@ -225,7 +225,7 @@
   }
 
   // 버전 2 이후 목록에는 그 뒤에 생긴 항목만 추가 (지운 항목이 되살아나지 않도록)
-  const PACK_ADDED = { 3: [155, 156], 4: [157, 168, 169, 170] };
+  const PACK_ADDED = { 3: [155, 156], 4: [157, 168, 169, 170], 5: [171, 172, 173, 174, 175, 176, 177, 178, 179, 180] };
 
   function upgradePack(saved, ver) {
     if (ver === PACK_VER) return saved;
