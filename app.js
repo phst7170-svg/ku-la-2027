@@ -28,6 +28,7 @@
   // =======================================================================
   const KEYS = {
     todos: 'ku2027_todos',
+    todosVer: 'ku2027_todos_ver',
     pack: 'ku2027_pack',
     packVer: 'ku2027_pack_ver',
     budget: 'ku2027_total_budget',
@@ -192,10 +193,24 @@
   // STATE
   // =======================================================================
   let activeTab = 'home';
-  let todos = loadJSON(KEYS.todos, DEFAULT_TODOS);
+
+  // 저장된 예전 할 일 목록에는 새로 생긴 항목(id 11~)만 한 번 추가
+  const TODOS_VER = 2;
+  const upgradeTodos = (saved, ver) =>
+    ver === TODOS_VER ? saved : [...saved, ...DEFAULT_TODOS.filter((d) => d.id > 10)];
+
+  function loadTodos() {
+    const saved = loadJSON(KEYS.todos, null);
+    const items = saved ? upgradeTodos(saved, loadJSON(KEYS.todosVer, 1)) : DEFAULT_TODOS;
+    saveJSON(KEYS.todos, items);
+    saveJSON(KEYS.todosVer, TODOS_VER);
+    return items;
+  }
+
+  let todos = loadTodos();
 
   // 짐 목록이 바뀌면 저장된 예전 목록을 새 목록으로 옮김 (체크·삭제·직접 추가한 항목은 유지)
-  const PACK_VER = 3;
+  const PACK_VER = 4;
   const OLD_PACK_MAX_ID = 19;
 
   function migratePack(saved) {
@@ -209,13 +224,14 @@
     return [...fresh, ...kept];
   }
 
-  // 버전 2 목록에는 새로 생긴 항목만 추가 (지운 항목이 되살아나지 않도록)
-  const ADDED_IN_V3 = [155, 156];
+  // 버전 2 이후 목록에는 그 뒤에 생긴 항목만 추가 (지운 항목이 되살아나지 않도록)
+  const PACK_ADDED = { 3: [155, 156], 4: [157, 168, 169, 170] };
 
   function upgradePack(saved, ver) {
     if (ver === PACK_VER) return saved;
-    if (ver !== 2) return migratePack(saved);
-    return [...saved, ...DEFAULT_PACK.filter((d) => ADDED_IN_V3.includes(d.id))];
+    if (!(ver >= 2)) return migratePack(saved);
+    const added = Object.keys(PACK_ADDED).filter((v) => v > ver).flatMap((v) => PACK_ADDED[v]);
+    return [...saved, ...DEFAULT_PACK.filter((d) => added.includes(d.id))];
   }
 
   function loadPack() {
@@ -228,8 +244,8 @@
     return items;
   }
 
-  // 기본 목록에서 뺀 항목 (162: 2박 3일용 보조가방)은 저장된 목록에서도 제거
-  const dropRemovedPack = (items) => items.filter((i) => i.id !== 162);
+  // 기본 목록에서 뺀 항목 (162: 2박 3일용 보조가방, 166: TSA 자물쇠)은 저장된 목록에서도 제거
+  const dropRemovedPack = (items) => items.filter((i) => i.id !== 162 && i.id !== 166);
 
   let packItems = dropRemovedPack(loadPack());
   let totalBudgetUsd = loadJSON(KEYS.budget, 1250);
@@ -1715,6 +1731,7 @@
       version: 2,
       exportedAt: new Date().toISOString(),
       todos,
+      todosVer: TODOS_VER,
       packItems,
       packVer: PACK_VER,
       totalBudgetUsd,
@@ -1731,7 +1748,7 @@
     if (!data || data.app !== 'KU_LA_2027') {
       throw new Error('올바른 KU LA 2027 백업 데이터가 아닙니다.');
     }
-    if (Array.isArray(data.todos)) { todos = data.todos; saveJSON(KEYS.todos, todos); }
+    if (Array.isArray(data.todos)) { todos = upgradeTodos(data.todos, data.todosVer); saveJSON(KEYS.todos, todos); }
     if (Array.isArray(data.packItems)) { packItems = dropRemovedPack(upgradePack(data.packItems, data.packVer)); saveJSON(KEYS.pack, packItems); }
     if (typeof data.totalBudgetUsd === 'number') { totalBudgetUsd = data.totalBudgetUsd; saveJSON(KEYS.budget, totalBudgetUsd); }
     if (typeof data.exchangeRate === 'number') { exchangeRate = data.exchangeRate; saveJSON(KEYS.rate, exchangeRate); }

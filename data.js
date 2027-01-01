@@ -478,7 +478,12 @@ window.KU_DATA = {
     { id: 7, text: '애플/구글 월렛 TAP 카드 등록', done: false },
     { id: 8, text: '유니버설 스튜디오 티켓 사전 조사 (김박사님 할인 경로 문의)', done: false },
     { id: 9, text: '환전 / 트래블월렛·트래블로그 카드 준비', done: false },
-    { id: 10, text: '3인 1실 룸메이트 희망자 조율·명단 제출 (단톡방)', done: false }
+    { id: 10, text: '3인 1실 룸메이트 희망자 조율·명단 제출 (단톡방)', done: false },
+    { id: 11, text: '한국 번호로 로밍 문자 수신이 되는지 통신사에 확인 (카드 인증 문자용, 한국 유심 빼지 않기)', done: false },
+    { id: 12, text: '해외에서 걸 수 있는 카드 분실신고 번호 저장', done: false },
+    { id: 13, text: '구글 지도 LA 오프라인 저장', done: false },
+    { id: 14, text: '여권·보험증서·e-티켓 사진을 인터넷 없이 열리게 폰에 저장', done: false },
+    { id: 15, text: '폰 사진 백업', done: false }
   ],
 
   PACK_CATS: [
@@ -537,6 +542,7 @@ window.KU_DATA = {
     { id: 151, cat: 'tech', text: '휴대폰 충전기 · 여분 케이블', note: '충전기에 100-240V 표시가 있는지 확인', buy: '고속충전 케이블 2m', done: false },
     { id: 155, cat: 'tech', text: '휴대폰 케이스', note: '주문 전에 기종 이름이 정확히 맞는지 확인', buy: '하이브리드 퍼펙트핏 휴대폰 케이스', done: false },
     { id: 156, cat: 'tech', text: '휴대폰 크로스 스트랩 (패드형)', note: '끼운 채로 충전이 되는지, 당겨도 안 빠지는지 미리 확인', buy: '휴대폰 크로스 스트랩 패드 길이조절', done: false },
+    { id: 157, cat: 'tech', text: '강화유리 필름', note: '케이스만으로는 화면을 다 못 막음. 기종 이름 확인', buy: '휴대폰 강화유리 필름', done: false },
     { id: 152, cat: 'tech', text: '이어폰', done: false },
     { id: 153, cat: 'tech', text: '노트북 또는 태블릿 (필요하면)', done: false },
     { id: 154, cat: 'tech', text: '필기구 · 작은 노트', note: 'PSU 강의 5회', done: false },
@@ -545,7 +551,9 @@ window.KU_DATA = {
     { id: 163, cat: 'bag', text: '여행용 저울', note: '2/3 투어 복귀 직후 출국이라 미리 무게를 맞춰야 함', buy: '여행용 캐리어 저울', done: false },
     { id: 164, cat: 'bag', text: '목베개 · 안대 · 귀마개', note: '비행기, 장거리 버스, 3인실', buy: '여행용 목베개 안대 귀마개 세트', done: false },
     { id: 165, cat: 'bag', text: '의류 압축팩', note: '부피는 줄지만 무게는 그대로', buy: '여행용 의류 압축팩', done: false },
-    { id: 166, cat: 'bag', text: 'TSA 자물쇠', note: '캐리어에 TSA 잠금장치가 있으면 필요 없음', buy: 'TSA 자물쇠 캐리어', done: false },
+    { id: 170, cat: 'bag', text: 'TSA 캐리어 벨트', note: '위탁할 캐리어에 TSA 잠금장치가 없을 때. 캐리어 번호는 잠그지 말고 벨트를 감기', buy: 'TSA 캐리어 벨트', done: false },
+    { id: 168, cat: 'bag', text: '접이식 우산', note: 'LA는 1~2월에 비가 오는 편', done: false },
+    { id: 169, cat: 'bag', text: '지퍼백 몇 장', note: '액체가 샐 때, 젖은 옷, 남은 간식용', done: false },
     { id: 167, cat: 'bag', text: '마스크 몇 장', note: '기내 건조 대비', done: false }
   ],
 
