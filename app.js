@@ -249,7 +249,7 @@
 
   let packItems = dropRemovedPack(loadPack());
   let totalBudgetUsd = loadJSON(KEYS.budget, 1250);
-  let exchangeRate = loadJSON(KEYS.rate, 1400);
+  let exchangeRate = loadJSON(KEYS.rate, 1330);
   let expenses = loadJSON(KEYS.expenses, []);
   let emergency = { ...DEFAULT_EMERGENCY, ...loadJSON(KEYS.emergency, {}) };
 
@@ -1572,7 +1572,7 @@
   });
 
   document.getElementById('exchangeRateInput').addEventListener('change', (e) => {
-    exchangeRate = Math.max(500, Number(e.target.value) || 1400);
+    exchangeRate = Math.max(500, Number(e.target.value) || 1330);
     saveJSON(KEYS.rate, exchangeRate);
     renderBudget();
     updateTipCalc();
