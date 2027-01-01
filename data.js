@@ -535,6 +535,8 @@ window.KU_DATA = {
     { id: 150, cat: 'tech', text: '멀티탭', note: '한 방을 3명이 사용. 드라이기는 멀티탭 말고 벽 콘센트에', buy: '멀티탭 3구 USB', from: 11, done: false },
     { id: 15, cat: 'tech', text: '보조배터리 (최대 2개, 기내 가방에)', note: '2027.1.1부터 100Wh(약 27,000mAh) 초과 금지. 단자는 테이프로 막기. 기내 사용 · 충전 금지', buy: '보조배터리 20000mAh KC인증', done: false },
     { id: 151, cat: 'tech', text: '휴대폰 충전기 · 여분 케이블', note: '충전기에 100-240V 표시가 있는지 확인', buy: '고속충전 케이블 2m', done: false },
+    { id: 155, cat: 'tech', text: '휴대폰 케이스', note: '주문 전에 기종 이름이 정확히 맞는지 확인', buy: '하이브리드 퍼펙트핏 휴대폰 케이스', done: false },
+    { id: 156, cat: 'tech', text: '휴대폰 크로스 스트랩 (패드형)', note: '끼운 채로 충전이 되는지, 당겨도 안 빠지는지 미리 확인', buy: '휴대폰 크로스 스트랩 패드 길이조절', done: false },
     { id: 152, cat: 'tech', text: '이어폰', done: false },
     { id: 153, cat: 'tech', text: '노트북 또는 태블릿 (필요하면)', done: false },
     { id: 154, cat: 'tech', text: '필기구 · 작은 노트', note: 'PSU 강의 5회', done: false },

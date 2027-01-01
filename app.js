@@ -195,7 +195,7 @@
   let todos = loadJSON(KEYS.todos, DEFAULT_TODOS);
 
   // 짐 목록이 바뀌면 저장된 예전 목록을 새 목록으로 옮김 (체크·삭제·직접 추가한 항목은 유지)
-  const PACK_VER = 2;
+  const PACK_VER = 3;
   const OLD_PACK_MAX_ID = 19;
 
   function migratePack(saved) {
@@ -209,10 +209,20 @@
     return [...fresh, ...kept];
   }
 
+  // 버전 2 목록에는 새로 생긴 항목만 추가 (지운 항목이 되살아나지 않도록)
+  const ADDED_IN_V3 = [155, 156];
+
+  function upgradePack(saved, ver) {
+    if (ver === PACK_VER) return saved;
+    if (ver !== 2) return migratePack(saved);
+    return [...saved, ...DEFAULT_PACK.filter((d) => ADDED_IN_V3.includes(d.id))];
+  }
+
   function loadPack() {
     const saved = loadJSON(KEYS.pack, null);
-    if (loadJSON(KEYS.packVer, 1) === PACK_VER) return saved || DEFAULT_PACK;
-    const items = saved ? migratePack(saved) : DEFAULT_PACK;
+    const ver = loadJSON(KEYS.packVer, 1);
+    if (ver === PACK_VER) return saved || DEFAULT_PACK;
+    const items = saved ? upgradePack(saved, ver) : DEFAULT_PACK;
     saveJSON(KEYS.pack, items);
     saveJSON(KEYS.packVer, PACK_VER);
     return items;
@@ -1722,7 +1732,7 @@
       throw new Error('올바른 KU LA 2027 백업 데이터가 아닙니다.');
     }
     if (Array.isArray(data.todos)) { todos = data.todos; saveJSON(KEYS.todos, todos); }
-    if (Array.isArray(data.packItems)) { packItems = dropRemovedPack(data.packVer === PACK_VER ? data.packItems : migratePack(data.packItems)); saveJSON(KEYS.pack, packItems); }
+    if (Array.isArray(data.packItems)) { packItems = dropRemovedPack(upgradePack(data.packItems, data.packVer)); saveJSON(KEYS.pack, packItems); }
     if (typeof data.totalBudgetUsd === 'number') { totalBudgetUsd = data.totalBudgetUsd; saveJSON(KEYS.budget, totalBudgetUsd); }
     if (typeof data.exchangeRate === 'number') { exchangeRate = data.exchangeRate; saveJSON(KEYS.rate, exchangeRate); }
     if (Array.isArray(data.expenses)) { expenses = data.expenses; saveJSON(KEYS.expenses, expenses); }
